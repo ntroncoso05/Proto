@@ -1573,10 +1573,21 @@ namespace Proto
                     ImGui::Separator();
                     static float filletRadius = 0.03f; // 3 cm default
                     ImGui::SetNextItemWidth(130.0f);
-                    ImGui::DragFloat("Fillet R (m)", &filletRadius, 0.005f, 0.001f, 2.0f, "%.3f");
+                    ImGui::Separator();
+                    static int edgeFilterIdx = 1; // Default to Top Edges Only
+                    const char* edgeFilterNames[] = { "All Edges", "Top Edges Only", "Vertical Corners" };
+                    ImGui::Combo("Edge Target", &edgeFilterIdx, edgeFilterNames, IM_ARRAYSIZE(edgeFilterNames));
+
+                    static float edgeFeatureSize = 0.03f; // 3 cm default
+                    ImGui::SetNextItemWidth(115.0f);
+                    ImGui::DragFloat("Size (m)", &edgeFeatureSize, 0.005f, 0.001f, 2.0f, "%.3f");
                     ImGui::SameLine();
-                    if (ImGui::Button("Apply Fillet")) {
-                        CADTessellator::FilletAllEdges(selectedEntity, filletRadius);
+                    if (ImGui::Button("Fillet")) {
+                        CADTessellator::FilletEdges(selectedEntity, edgeFeatureSize, static_cast<CADTessellator::CADEdgeFilter>(edgeFilterIdx));
+                    }
+                    ImGui::SameLine();
+                    if (ImGui::Button("Chamfer")) {
+                        CADTessellator::ChamferEdges(selectedEntity, edgeFeatureSize, static_cast<CADTessellator::CADEdgeFilter>(edgeFilterIdx));
                     }
 
                     // Boolean Operations against another CAD entity in the scene

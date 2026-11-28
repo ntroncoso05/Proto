@@ -48,7 +48,7 @@ namespace Proto
         opts.unitScaleToMeters = UnitScaleToMeters;
         opts.linearDeflection = LinearDeflection;
         opts.angularDeflection = AngularDeflection;
-        CADTessellator::PopulateModelFromShape(*model, Shape, opts);
+        CADTessellator::PopulateModelFromShape(*model, Shape, opts, &SlotMaterials, &FaceMaterialMap);
 
         CADTessellator::ExtractEdgeSegments(Shape, UnitScaleToMeters, EdgeSegments, AngularDeflection, LinearDeflection);
         CADTessellator::ComputeMassProperties(Shape, UnitScaleToMeters, CachedVolumeM3, CachedAreaM2);

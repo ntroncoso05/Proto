@@ -49,7 +49,7 @@
         },
         {
             "CameraComponent": {
-                "FOV": 86.0,
+                "FOV": 10.0,
                 "MouseSensitivity": 0.10000000149011612,
                 "MovementSpeed": 5.0
             },
@@ -57,95 +57,20 @@
             "Parent": "",
             "TransformComponent": {
                 "Position": [
-                    0.10546469688415527,
-                    1.2006244659423828,
-                    10.592020034790039
+                    55.797019958496094,
+                    21.674901962280273,
+                    -1.3801906108856201
                 ],
                 "Rotation": [
-                    0.9970611333847046,
-                    -0.061646901071071625,
-                    -0.04539747163653374,
-                    -0.002806953387334943
+                    0.6988577246665955,
+                    -0.13096369802951813,
+                    0.6911378502845764,
+                    0.12951792776584625
                 ],
                 "Scale": [
                     1.0,
                     1.0,
                     1.0
-                ]
-            }
-        },
-        {
-            "ModelComponent": {
-                "AssetId": "viking_room"
-            },
-            "Name": "VikingRoom",
-            "Parent": "",
-            "TransformComponent": {
-                "Position": [
-                    0.0,
-                    0.0,
-                    0.0
-                ],
-                "Rotation": [
-                    1.0,
-                    0.0,
-                    0.0,
-                    0.0
-                ],
-                "Scale": [
-                    1.0,
-                    1.0,
-                    1.0
-                ]
-            }
-        },
-        {
-            "ModelComponent": {
-                "AssetId": "viking_room"
-            },
-            "Name": "Planet_Root",
-            "Parent": "",
-            "TransformComponent": {
-                "Position": [
-                    0.0,
-                    0.0,
-                    -9.384894371032715
-                ],
-                "Rotation": [
-                    -0.7893533110618591,
-                    -0.0,
-                    -0.6139392256736755,
-                    -0.0
-                ],
-                "Scale": [
-                    1.5,
-                    1.5,
-                    1.5
-                ]
-            }
-        },
-        {
-            "ModelComponent": {
-                "AssetId": "viking_room"
-            },
-            "Name": "Moon_Child",
-            "Parent": "Planet_Root",
-            "TransformComponent": {
-                "Position": [
-                    3.5,
-                    0.0,
-                    0.0
-                ],
-                "Rotation": [
-                    0.400746613740921,
-                    -0.0,
-                    -0.9161888957023621,
-                    -0.0
-                ],
-                "Scale": [
-                    0.5,
-                    0.5,
-                    0.5
                 ]
             }
         },
@@ -185,64 +110,124 @@
             }
         },
         {
+            "CADComponent": {
+                "AngularDeflection": 0.3499999940395355,
+                "BRepPath": "../../../assets/models/cad_cache/CAD_BoxExtrude_4.brep",
+                "LinearDeflection": 0.0020000000949949026,
+                "SourcePath": "",
+                "UnitScaleToMeters": 1.0
+            },
+            "MaterialOverrideComponent": [
+                {
+                    "BaseColorFactor": [
+                        0.0,
+                        0.3750009536743164,
+                        1.0,
+                        1.0
+                    ],
+                    "ClearcoatFactor": 0.0,
+                    "ClearcoatRoughness": 0.0,
+                    "EmissiveFactor": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "Enabled": true,
+                    "IridescenceFactor": 0.0,
+                    "MaterialIndex": 0,
+                    "MetallicFactor": 0.15000000596046448,
+                    "RoughnessFactor": 0.44999998807907104
+                }
+            ],
+            "ModelComponent": {
+                "AssetId": "CAD_BoxExtrude_4_cad_restored"
+            },
+            "Name": "CAD_BoxExtrude_4",
+            "Parent": "",
+            "TransformComponent": {
+                "Position": [
+                    -0.7625223398208618,
+                    -0.9900000095367432,
+                    -3.54913067817688
+                ],
+                "Rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "Scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            }
+        },
+        {
+            "CADComponent": {
+                "AngularDeflection": 0.3499999940395355,
+                "BRepPath": "../../../assets/models/cad_cache/CAD_BoxExtrude_1_2.brep",
+                "LinearDeflection": 0.0020000000949949026,
+                "SourcePath": "C:/Dev/Proto/assets/models/CAD_BoxExtrude_1.step",
+                "UnitScaleToMeters": 1.0
+            },
+            "ModelComponent": {
+                "AssetId": "CAD_BoxExtrude_1_2_cad_restored"
+            },
+            "Name": "CAD_BoxExtrude_1_2",
+            "Parent": "",
+            "TransformComponent": {
+                "Position": [
+                    7.0,
+                    -1.0,
+                    -3.0
+                ],
+                "Rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "Scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            }
+        },
+        {
             "BoxColliderComponent": {
                 "HalfExtents": [
-                    1.100000023841858,
-                    0.699999988079071,
-                    2.200000047683716
+                    1.2711604833602905,
+                    0.5744480490684509,
+                    2.1786930561065674
                 ],
                 "IsTrigger": false,
                 "Offset": [
-                    0.0,
-                    0.699999988079071,
-                    0.0
+                    -0.00024771690368652344,
+                    0.5742070078849792,
+                    0.23846179246902466
                 ]
             },
             "ModelComponent": {
                 "AssetId": "CarConcept"
             },
-            "Name": "Car",
+            "Name": "CarConcept_3",
             "Parent": "",
-            "ParticleEmitterComponent": {
-                "ActiveParticles": 2048,
-                "Color": [
-                    1.0,
-                    0.44999998807907104,
-                    0.10000000149011612
-                ],
-                "Direction": [
-                    0.0,
-                    0.3499999940395355,
-                    1.0
-                ],
-                "Enabled": true,
-                "Gravity": -6.5,
-                "HDRIntensity": 4.0,
-                "InitialSpeed": 3.5,
-                "MaxLife": 1.7999999523162842,
-                "MinLife": 0.800000011920929,
-                "ParticleSize": 0.1599999964237213,
-                "PeOffset": [
-                    0.0,
-                    0.3499999940395355,
-                    2.1500000953674316
-                ],
-                "Spread": 0.44999998807907104
-            },
             "RigidBodyComponent": {
                 "AngularDamping": 0.05000000074505806,
                 "Friction": 0.5,
                 "LinearDamping": 0.05000000074505806,
                 "Mass": 1.0,
                 "MotionType": 2,
-                "Restitution": 0.30000001192092896,
+                "Restitution": 0.25,
                 "UseGravity": true
             },
             "TransformComponent": {
                 "Position": [
-                    -3.0,
-                    4.0,
-                    -2.0
+                    -6.0,
+                    0.0,
+                    -3.0
                 ],
                 "Rotation": [
                     1.0,
@@ -254,235 +239,6 @@
                     1.0,
                     1.0,
                     1.0
-                ]
-            }
-        },
-        {
-            "AnimationComponent": {
-                "ActiveClipIndex": 0,
-                "CurrentTime": 2.485260009765625,
-                "IsPlaying": true,
-                "Loop": true,
-                "PlaybackSpeed": 1.0
-            },
-            "BoxColliderComponent": {
-                "HalfExtents": [
-                    1.100000023841858,
-                    0.699999988079071,
-                    2.200000047683716
-                ],
-                "IsTrigger": false,
-                "Offset": [
-                    0.0,
-                    0.699999988079071,
-                    0.0
-                ]
-            },
-            "ModelComponent": {
-                "AssetId": "ChronographWatch"
-            },
-            "Name": "Watch",
-            "Parent": "",
-            "RigidBodyComponent": {
-                "AngularDamping": 0.05000000074505806,
-                "Friction": 0.5,
-                "LinearDamping": 0.05000000074505806,
-                "Mass": 1.0,
-                "MotionType": 2,
-                "Restitution": 0.30000001192092896,
-                "UseGravity": true
-            },
-            "TransformComponent": {
-                "Position": [
-                    3.0,
-                    5.0,
-                    -2.0
-                ],
-                "Rotation": [
-                    1.0,
-                    0.0,
-                    0.0,
-                    0.0
-                ],
-                "Scale": [
-                    0.5,
-                    0.5,
-                    0.5
-                ]
-            }
-        },
-        {
-            "ModelComponent": {
-                "AssetId": "sheriff-office"
-            },
-            "Name": "sheriff",
-            "Parent": "",
-            "TransformComponent": {
-                "Position": [
-                    -3.0,
-                    7.0,
-                    -2.0
-                ],
-                "Rotation": [
-                    1.0,
-                    0.0,
-                    0.0,
-                    0.0
-                ],
-                "Scale": [
-                    0.5,
-                    0.5,
-                    0.5
-                ]
-            }
-        },
-        {
-            "ModelComponent": {
-                "AssetId": "mushroom-house"
-            },
-            "Name": "MushroomHouse",
-            "Parent": "",
-            "TransformComponent": {
-                "Position": [
-                    0.0,
-                    7.0,
-                    -2.0
-                ],
-                "Rotation": [
-                    1.0,
-                    0.0,
-                    0.0,
-                    0.0
-                ],
-                "Scale": [
-                    0.5,
-                    0.5,
-                    0.5
-                ]
-            }
-        },
-        {
-            "ModelComponent": {
-                "AssetId": "sheriff-office"
-            },
-            "Name": "sheriff-office_1",
-            "Parent": "",
-            "TransformComponent": {
-                "Position": [
-                    -11.377449035644531,
-                    0.0,
-                    -2.0
-                ],
-                "Rotation": [
-                    1.0,
-                    0.0,
-                    0.0,
-                    0.0
-                ],
-                "Scale": [
-                    1.0,
-                    1.0,
-                    1.0
-                ]
-            }
-        },
-        {
-            "ModelComponent": {
-                "AssetId": "sheriff-office"
-            },
-            "Name": "sheriff-office_2",
-            "Parent": "",
-            "TransformComponent": {
-                "Position": [
-                    0.0,
-                    0.0,
-                    -2.0
-                ],
-                "Rotation": [
-                    1.0,
-                    0.0,
-                    0.0,
-                    0.0
-                ],
-                "Scale": [
-                    1.0,
-                    1.0,
-                    1.0
-                ]
-            }
-        },
-        {
-            "ModelComponent": {
-                "AssetId": "sheriff-office"
-            },
-            "Name": "sheriff-office_3",
-            "Parent": "",
-            "TransformComponent": {
-                "Position": [
-                    10.585500717163086,
-                    0.0,
-                    -2.0
-                ],
-                "Rotation": [
-                    1.0,
-                    0.0,
-                    0.0,
-                    0.0
-                ],
-                "Scale": [
-                    1.0,
-                    1.0,
-                    1.0
-                ]
-            }
-        },
-        {
-            "ModelComponent": {
-                "AssetId": "CarConcept"
-            },
-            "Name": "CarConcept_4",
-            "Parent": "",
-            "TransformComponent": {
-                "Position": [
-                    0.325677752494812,
-                    0.0,
-                    5.560018062591553
-                ],
-                "Rotation": [
-                    0.7163036465644836,
-                    0.0,
-                    0.6977887153625488,
-                    0.0
-                ],
-                "Scale": [
-                    1.0,
-                    1.0,
-                    1.0
-                ]
-            }
-        },
-        {
-            "ModelComponent": {
-                "AssetId": "CarConcept"
-            },
-            "Name": "CarConcept_5",
-            "Parent": "",
-            "TransformComponent": {
-                "Position": [
-                    -5.974257469177246,
-                    4.572999954223633,
-                    -0.36266982555389404
-                ],
-                "Rotation": [
-                    0.6977923512458801,
-                    -1.8672608348424546e-07,
-                    0.7163000702857971,
-                    -1.8672608348424546e-07
-                ],
-                "Scale": [
-                    0.9998944997787476,
-                    1.0,
-                    0.9998944997787476
                 ]
             }
         }

@@ -351,9 +351,13 @@ namespace Proto
 
 #ifndef PROTO_PLATFORM_ANDROID
     #include <TopoDS_Shape.hxx>
+    #include <NCollection_DataMap.hxx>
+    #include <TopTools_ShapeMapHasher.hxx>
     #include "CADTessellator.hpp"
 
     namespace Proto {
+        using CADFaceMaterialMap = NCollection_DataMap<TopoDS_Shape, int, TopTools_ShapeMapHasher>;
+
         class CADComponent : public Component {
         public:
             TopoDS_Shape Shape;
@@ -365,6 +369,9 @@ namespace Proto
             double                 CachedVolumeM3 = 0.0;
             double                 CachedAreaM2 = 0.0;
             std::vector<glm::vec3> EdgeSegments;            // Pairs of local-space endpoints in meters
+
+            std::vector<MaterialOverride> SlotMaterials;
+            CADFaceMaterialMap            FaceMaterialMap;
 
             void RebuildMesh();
         };
