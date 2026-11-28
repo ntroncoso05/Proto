@@ -8,9 +8,17 @@
 #include "Core/AssetIO.hpp"
 #include "Core/Log.hpp"
 #include "Renderer/RendererPipeline.hpp"
+
 #ifdef PROTO_PLATFORM_ANDROID
     #include "Platform/Android/AndroidWindow.hpp"
 #endif
+
+#ifndef PROTO_PLATFORM_ANDROID
+    #include "Core/CADTessellator.hpp"
+    #include <BRepTools.hxx>
+    #include <BRep_Builder.hxx>
+#endif
+
 #include <nlohmann/json.hpp>
 #include <fstream>
 
@@ -143,6 +151,26 @@ namespace Proto
                 }
             }
 
+#ifndef PROTO_PLATFORM_ANDROID
+            if (auto* cad = entity->GetComponent<CADComponent>(); cad && !cad->Shape.IsNull()) {
+                std::filesystem::path sceneDir = std::filesystem::path(filepath).parent_path();
+                std::filesystem::path cadCacheDir = sceneDir.parent_path() / "models" / "cad_cache";
+                std::filesystem::create_directories(cadCacheDir);
+
+                std::string brepFilename = std::format("{}.brep", entity->GetName());
+                std::filesystem::path brepFullPath = cadCacheDir / brepFilename;
+                if (BRepTools::Write(cad->Shape, brepFullPath.generic_string().c_str())) {
+                    entityJson["CADComponent"] = {
+                        { "BRepPath",          brepFullPath.generic_string() },
+                        { "SourcePath",        cad->SourcePath },
+                        { "UnitScaleToMeters", cad->UnitScaleToMeters },
+                        { "LinearDeflection",  cad->LinearDeflection },
+                        { "AngularDeflection", cad->AngularDeflection }
+                    };
+                }
+            }
+#endif
+
             root["Entities"].push_back(entityJson);
         }
 
@@ -186,10 +214,6 @@ namespace Proto
 
     bool SceneSerializer::Deserialize(const std::string& filepath)
     {
-        //json root;
-        //std::ifstream inFile(filepath);
-        //if (!inFile.is_open()) return false;
-        //inFile >> root;
         std::string text = AssetIO::ReadTextFile(filepath);
         if (text.empty()) return false;
         json root = json::parse(text);
@@ -451,6 +475,59 @@ namespace Proto
             else if (targetEntity->GetComponent<MaterialOverrideComponent>()) {
                 targetEntity->RemoveComponent<MaterialOverrideComponent>();
             }
+
+#ifndef PROTO_PLATFORM_ANDROID
+            if (entityJson.contains("CADComponent")) {
+                const auto& cj = entityJson["CADComponent"];
+                std::string brepPath = cj.value("BRepPath", "");
+                if (!brepPath.empty() && std::filesystem::exists(brepPath)) {
+                    TopoDS_Shape loadedShape;
+                    BRep_Builder builder;
+                    if (BRepTools::Read(loadedShape, brepPath.c_str(), builder) && !loadedShape.IsNull()) {
+                        auto* cad = targetEntity->GetComponent<CADComponent>();
+                        if (!cad) cad = targetEntity->AddComponent<CADComponent>();
+
+                        cad->Shape = loadedShape;
+                        cad->SourcePath = cj.value("SourcePath", brepPath);
+                        cad->UnitScaleToMeters = cj.value("UnitScaleToMeters", 1.0f);
+                        cad->LinearDeflection = cj.value("LinearDeflection", 0.002f);
+                        cad->AngularDeflection = cj.value("AngularDeflection", 0.35f);
+
+                        std::string modelId = std::format("{}_cad_restored", name);
+                        auto cadModel = std::make_shared<Model>(modelId);
+                        CADTessellationOptions opts{};
+                        opts.unitScaleToMeters = cad->UnitScaleToMeters;
+                        opts.linearDeflection = cad->LinearDeflection;
+                        opts.angularDeflection = cad->AngularDeflection;
+
+                        if (CADTessellator::PopulateModelFromShape(*cadModel, cad->Shape, opts)) {
+                            struct ResourceAccessor : public Resource { static void Confirm(Resource* r) { r->loaded = true; } };
+                            ResourceAccessor::Confirm(cadModel.get());
+
+                            resourceManager.RegisterExternal<Model>(modelId, cadModel);
+                            auto handle = resourceManager.Load<Model>(modelId);
+
+                            if (targetEntity->GetComponent<ModelComponent>()) {
+                                targetEntity->RemoveComponent<ModelComponent>();
+                            }
+                            targetEntity->AddComponent<ModelComponent>(handle);
+                        }
+
+                        CADTessellator::ExtractEdgeSegments(
+                            cad->Shape, cad->UnitScaleToMeters, cad->EdgeSegments,
+                            cad->AngularDeflection, cad->LinearDeflection
+                        );
+                        CADTessellator::ComputeMassProperties(
+                            cad->Shape, cad->UnitScaleToMeters, cad->CachedVolumeM3, cad->CachedAreaM2
+                        );
+                        cad->Initialize();
+                    }
+                }
+            }
+            else if (targetEntity->GetComponent<CADComponent>()) {
+                targetEntity->RemoveComponent<CADComponent>();
+            }
+#endif
         }
 
         // Reconnect parent-child hierarchy (e.g. Moon_Child -> Planet_Root)

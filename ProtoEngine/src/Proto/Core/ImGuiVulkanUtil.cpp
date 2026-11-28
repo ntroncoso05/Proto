@@ -650,7 +650,7 @@ namespace Proto
 
         // 3D Scene Viewport Window
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
-        ImGui::Begin("Viewport");
+        ImGui::Begin("Viewport", nullptr, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
 
         // Track both hover and focus so mouse look, scroll, and WASD work whenever active in the Viewport
         ImVec2 minRegion = ImGui::GetCursorScreenPos();
@@ -694,6 +694,31 @@ namespace Proto
             if (ImGui::SmallButton("Iso"))   camCtrl->ApplyPreset(CameraPreset::Isometric, activeScene, true);
             ImGui::SameLine();
             if (ImGui::SmallButton("Ortho/Persp")) camCtrl->ToggleProjectionMode(activeScene);
+            ImGui::SameLine();
+            ImGui::TextDisabled("|");
+            ImGui::SameLine();
+            bool rectActive = (m_CADSketcher.ActiveTool == SketchTool::RectangleExtrude);
+            if (rectActive) ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.16f, 0.72f, 0.78f, 1.0f));
+            if (ImGui::SmallButton("Sketch Rect")) {
+                m_CADSketcher.ActiveTool = rectActive ? SketchTool::None : SketchTool::RectangleExtrude;
+                m_CADSketcher.HasStartPoint = false;
+            }
+            if (rectActive) ImGui::PopStyleColor();
+
+            ImGui::SameLine();
+            bool circActive = (m_CADSketcher.ActiveTool == SketchTool::CircleExtrude);
+            if (circActive) ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.16f, 0.72f, 0.78f, 1.0f));
+            if (ImGui::SmallButton("Sketch Circle")) {
+                m_CADSketcher.ActiveTool = circActive ? SketchTool::None : SketchTool::CircleExtrude;
+                m_CADSketcher.HasStartPoint = false;
+            }
+            if (circActive) ImGui::PopStyleColor();
+
+            if (m_CADSketcher.ActiveTool != SketchTool::None) {
+                ImGui::SameLine();
+                ImGui::SetNextItemWidth(75.0f);
+                ImGui::DragFloat("##ExtrudeH", &m_CADSketcher.ExtrudeDepth, 0.01f, 0.005f, 10.0f, "H: %.2fm");
+            }
         }
 
         if (*sceneViewportDescriptorSet && viewportSize.x > 0.0f && viewportSize.y > 0.0f) {
@@ -712,7 +737,6 @@ namespace Proto
         static ImGuizmo::OPERATION currentGizmoOp = ImGuizmo::TRANSLATE;
 
 #ifndef PROTO_PLATFORM_ANDROID
-        //auto* win = static_cast<GLFWwindow*>(Application::Get().GetWindow().GetNativeWindow());
         if (win && glfwGetMouseButton(win, GLFW_MOUSE_BUTTON_RIGHT) != GLFW_PRESS) {
             if (glfwGetKey(win, GLFW_KEY_T) == GLFW_PRESS) currentGizmoOp = ImGuizmo::TRANSLATE;
             if (glfwGetKey(win, GLFW_KEY_R) == GLFW_PRESS) currentGizmoOp = ImGuizmo::ROTATE;
@@ -729,12 +753,16 @@ namespace Proto
         }
 
 #ifndef PROTO_PLATFORM_ANDROID
+        if (Entity* sketchedEntity = m_CADSketcher.UpdateAndDrawOverlay(
+            isViewportHovered, viewportMin, this->viewportSize, activeCam, pbrRenderer, activeScene)) {
+            selectedEntity = sketchedEntity;
+        }
         bool altPressed = (win && (glfwGetKey(win, GLFW_KEY_LEFT_ALT) == GLFW_PRESS ||
             glfwGetKey(win, GLFW_KEY_RIGHT_ALT) == GLFW_PRESS));
 #else
         bool altPressed = false;
 #endif
-        if (selectedEntity && selectedEntity->GetName() != "MainCamera" && !altPressed) {
+        if (selectedEntity && selectedEntity->GetName() != "MainCamera" && !altPressed && m_CADSketcher.ActiveTool == SketchTool::None) {
             if (showViewportOverlays) {
                 auto* targetTransform = selectedEntity->GetComponent<TransformComponent>();
                 if (targetTransform && activeCam) {
@@ -1104,9 +1132,33 @@ namespace Proto
                         }
                     }
                 }
+
+                if (showViewportOverlays) {
+                    for (Entity* entity : Entity::GetActiveSceneEntities()) {
+                        auto* cadComp = entity->GetComponent<CADComponent>();
+                        auto* trans = entity->GetComponent<TransformComponent>();
+                        if (!cadComp || !trans || cadComp->EdgeSegments.empty()) {
+                            continue;
+                        }
+
+                        bool isSel = (selectedEntity == entity);
+                        ImU32 edgeCol = isSel ? IM_COL32(45, 235, 255, 240) : IM_COL32(25, 30, 38, 175);
+                        float thickness = isSel ? 1.8f : 1.1f;
+                        glm::mat4 worldMat = trans->GetWorldTransformMatrix();
+
+                        const size_t segCount = cadComp->EdgeSegments.size() / 2;
+                        for (size_t s = 0; s != segCount; ++s) {
+                            glm::vec3 w0 = glm::vec3(worldMat * glm::vec4(cadComp->EdgeSegments[s * 2], 1.0f));
+                            glm::vec3 w1 = glm::vec3(worldMat * glm::vec4(cadComp->EdgeSegments[s * 2 + 1], 1.0f));
+                            ImVec2 s0, s1;
+                            if (worldToScreen(w0, s0) && worldToScreen(w1, s1)) {
+                                drawList->AddLine(s0, s1, edgeCol, thickness);
+                            }
+                        }
+                    }
+                }
             }
         }
-
         ImGui::End();
         ImGui::PopStyleVar();
 
@@ -1503,6 +1555,80 @@ namespace Proto
 
             // "+ Add Component" Popup Button
             ImGui::Spacing();
+#ifndef PROTO_PLATFORM_ANDROID
+            if (auto* cadComp = selectedEntity->GetComponent<CADComponent>()) {
+                ImGui::PushID("CADComponent");
+                if (ImGui::CollapsingHeader("CAD B-Rep Properties", ImGuiTreeNodeFlags_DefaultOpen)) {
+                    ImGui::Text("Volume: %.6f m^3 (%.2f cm^3)", cadComp->CachedVolumeM3, cadComp->CachedVolumeM3 * 1e6);
+                    ImGui::Text("Surface Area: %.5f m^2 (%.2f cm^2)", cadComp->CachedAreaM2, cadComp->CachedAreaM2 * 1e4);
+                    ImGui::Text("B-Rep Edge Segments: %zu", cadComp->EdgeSegments.size() / 2);
+
+                    bool lodChanged = false;
+                    lodChanged |= ImGui::SliderFloat("Chord Deflection (m)", &cadComp->LinearDeflection, 0.0003f, 0.02f, "%.4f");
+                    lodChanged |= ImGui::SliderFloat("Angular Deflection", &cadComp->AngularDeflection, 0.08f, 1.0f, "%.2f rad");
+                    if (lodChanged) {
+                        cadComp->RebuildMesh();
+                    }
+
+                    ImGui::Separator();
+                    static float filletRadius = 0.03f; // 3 cm default
+                    ImGui::SetNextItemWidth(130.0f);
+                    ImGui::DragFloat("Fillet R (m)", &filletRadius, 0.005f, 0.001f, 2.0f, "%.3f");
+                    ImGui::SameLine();
+                    if (ImGui::Button("Apply Fillet")) {
+                        CADTessellator::FilletAllEdges(selectedEntity, filletRadius);
+                    }
+
+                    // Boolean Operations against another CAD entity in the scene
+                    static Entity* boolToolEntity = nullptr;
+                    const auto& allEntities = Entity::GetActiveSceneEntities();
+                    if (boolToolEntity == selectedEntity ||
+                        std::find(allEntities.begin(), allEntities.end(), boolToolEntity) == allEntities.end()) {
+                        boolToolEntity = nullptr;
+                    }
+
+                    const char* toolPreview = boolToolEntity ? boolToolEntity->GetName().c_str() : "Select Tool Solid...";
+                    if (ImGui::BeginCombo("Boolean Tool", toolPreview)) {
+                        for (Entity* candidate : allEntities) {
+                            if (!candidate || candidate == selectedEntity) continue;
+                            if (!candidate->GetComponent<CADComponent>()) continue;
+                            bool isPicked = (boolToolEntity == candidate);
+                            if (ImGui::Selectable(candidate->GetName().c_str(), isPicked)) {
+                                boolToolEntity = candidate;
+                            }
+                        }
+                        ImGui::EndCombo();
+                    }
+
+                    static bool deleteToolAfterBool = true;
+                    ImGui::Checkbox("Remove Tool Entity After Boolean", &deleteToolAfterBool);
+
+                    if (boolToolEntity) {
+                        if (ImGui::Button("Fuse (Union)", ImVec2(130.0f, 0.0f))) {
+                            if (CADTessellator::BooleanOperation(selectedEntity, boolToolEntity, CADTessellator::CADBooleanOp::Fuse) && deleteToolAfterBool) {
+                                ServiceLocator::Get<Scene>().DestroyEntity(boolToolEntity);
+                                boolToolEntity = nullptr;
+                            }
+                        }
+                        ImGui::SameLine();
+                        if (ImGui::Button("Cut (Subtract)", ImVec2(130.0f, 0.0f))) {
+                            if (CADTessellator::BooleanOperation(selectedEntity, boolToolEntity, CADTessellator::CADBooleanOp::Cut) && deleteToolAfterBool) {
+                                ServiceLocator::Get<Scene>().DestroyEntity(boolToolEntity);
+                                boolToolEntity = nullptr;
+                            }
+                        }
+                    }
+                    ImGui::Separator();
+
+                    if (ImGui::Button("Export Solid as .STEP", ImVec2(-1.0f, 0.0f))) {
+                        std::string outPath = std::format("../../../assets/models/{}.step", selectedEntity->GetName());
+                        CADTessellator::ExportShapeToSTEP(cadComp->Shape, outPath);
+                    }
+                }
+                ImGui::PopID();
+            }
+#endif
+
             if (ImGui::Button("+ Add Component", ImVec2(-1.0f, 0.0f))) {
                 ImGui::OpenPopup("AddComponentPopup");
             }
@@ -1655,7 +1781,8 @@ namespace Proto
                         std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
 
                         bool isDir = entry.is_directory();
-                        bool isModel = (ext == ".glb" || ext == ".gltf");
+                        bool isCAD = (ext == ".step" || ext == ".stp" || ext == ".iges" || ext == ".igs");
+                        bool isModel = (ext == ".glb" || ext == ".gltf" || isCAD);
                         bool isHDR = (ext == ".hdr");
                         bool isScene = (ext == ".json");
 
@@ -1672,11 +1799,12 @@ namespace Proto
 
                         // Color-coded badge button by asset type
                         ImVec4 badgeCol = isDir ? ImVec4(0.85f, 0.68f, 0.22f, 1.0f) :
+                            isCAD ? ImVec4(0.16f, 0.72f, 0.78f, 1.0f) :
                             isModel ? ImVec4(0.22f, 0.58f, 0.85f, 1.0f) :
                             isHDR ? ImVec4(0.25f, 0.72f, 0.45f, 1.0f) :
                             ImVec4(0.65f, 0.42f, 0.82f, 1.0f);
 
-                        const char* typeTag = isDir ? "[DIR]" : isModel ? "[3D]" : isHDR ? "[HDRI]" : "[SCN]";
+                        const char* typeTag = isDir ? "[DIR]" : isCAD ? "[CAD]" : isModel ? "[3D]" : isHDR ? "[HDRI]" : "[SCN]";
 
                         ImGui::PushStyleColor(ImGuiCol_Button, badgeCol);
                         bool clicked = ImGui::Button(typeTag, ImVec2(cellWidth - 12.0f, 44.0f));
@@ -1699,6 +1827,20 @@ namespace Proto
                                     auto* t = spawned->AddComponent<TransformComponent>();
                                     t->SetPosition(glm::vec3(0.0f, 0.0f, -2.0f));
                                     spawned->AddComponent<ModelComponent>(handle);
+
+                                    if (isCAD) {
+                                        TopoDS_Shape shape;
+                                        float unitScale = 0.001f;
+                                        if (CADTessellator::LoadShapeFromFile(p.generic_string(), shape, unitScale)) {
+                                            auto* cadComp = spawned->AddComponent<CADComponent>();
+                                            cadComp->Shape = shape;
+                                            cadComp->SourcePath = p.generic_string();
+                                            cadComp->UnitScaleToMeters = unitScale;
+                                            CADTessellator::ExtractEdgeSegments(shape, unitScale, cadComp->EdgeSegments);
+                                            CADTessellator::ComputeMassProperties(shape, unitScale, cadComp->CachedVolumeM3, cadComp->CachedAreaM2);
+                                        }
+                                    }
+
                                     spawned->Initialize();
                                     selectedEntity = spawned;
                                 }

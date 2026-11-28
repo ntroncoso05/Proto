@@ -11,6 +11,7 @@
     "spdlog",
     "imguizmo",
     "joltphysics",
+    "opencascade",
     "nlohmann-json",
     {
       "name": "imgui",

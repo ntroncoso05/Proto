@@ -2,6 +2,9 @@
 #define VULKAN_HPP_NO_STRUCT_CONSTRUCTORS
 #include "Platform/Vulkan/VK_CommandBuffer.hpp"
 #include "Platform/Vulkan/VK_Image.hpp"
+#ifndef PROTO_PLATFORM_ANDROID
+    #include "Core/CADSketcher.hpp"
+#endif
 #include <vulkan/vulkan_raii.hpp>
 #include <imgui.h>
 #include <glm/glm.hpp>
@@ -68,6 +71,9 @@ namespace Proto
         // Object Picking
         glm::vec2 viewportMin = { 0.0f, 0.0f };
         Entity* selectedEntity = nullptr;
+#ifndef PROTO_PLATFORM_ANDROID
+        CADSketcher m_CADSketcher;
+#endif
     public:
         // Lifecycle management for proper resource initialization and cleanup
         ImGuiVulkanUtil(vk::raii::Device& device, vk::raii::PhysicalDevice& physicalDevice,

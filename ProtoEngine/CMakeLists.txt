@@ -81,6 +81,7 @@ else()
     find_path(TINYGLTF_INCLUDE_DIR NAMES tiny_gltf.h REQUIRED)
     # 2. Handle TinyGLTF discovery manually (Header-Only package format)
     find_path(TINYGLTF_INCLUDE_DIR NAMES tiny_gltf.h REQUIRED)
+    find_package(OpenCASCADE CONFIG REQUIRED)
 endif()
 
 
@@ -149,7 +150,13 @@ target_link_libraries(${LIBRARY_NAME} PUBLIC
 if(ANDROID)
     target_link_libraries(${LIBRARY_NAME} PRIVATE game-activity::game-activity_static android log)
 else()
-    target_link_libraries(${LIBRARY_NAME} PUBLIC glfw KTX::ktx tinyobjloader::tinyobjloader)
+    target_include_directories(${LIBRARY_NAME} PUBLIC ${OpenCASCADE_INCLUDE_DIR})
+    target_link_libraries(${LIBRARY_NAME} PUBLIC
+        glfw
+        KTX::ktx
+        tinyobjloader::tinyobjloader
+        ${OpenCASCADE_LIBRARIES}
+    )
 endif()
 
 if(NOT ANDROID)

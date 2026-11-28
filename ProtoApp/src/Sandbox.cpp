@@ -275,7 +275,7 @@ public:
 			groundBox->Offset = glm::vec3(0.0f, -0.1f, 0.0f);
 			groundEntity->Initialize();
 		}
-
+		/*
 		// Load the full model container asset cleanly 
 		auto modelHandle = resourceManager.Load<Proto::Model>("viking_room");
 
@@ -283,7 +283,7 @@ public:
 			std::cerr << "[ERROR]: Viking Room model container failed to load or has 0 meshes!" << std::endl;
 			//return;
 		}
-
+		*/
 		// Change from raw pointer leak to safe class unique_ptr allocation!
 		auto* entityC = m_ActiveScene->CreateEntity("MainCamera");
 		auto* camComp = entityC->AddComponent<Proto::CameraComponent>();
@@ -292,6 +292,7 @@ public:
 		auto* camTransform = entityC->AddComponent<Proto::TransformComponent>();
 		camTransform->SetPosition(glm::vec3(0.0f, 3.0f, 10.0f));
 		entityC->Initialize();
+		/*
 		if (modelHandle.IsValid() && !modelHandle->nodes.empty()) {
 			auto* entityR = m_ActiveScene->CreateEntity("VikingRoom");
 			auto* roomTransform = entityR->AddComponent<Proto::TransformComponent>();
@@ -318,6 +319,7 @@ public:
 			entityM->SetParent(entityP);
 			entityM->Initialize();
 		}
+		*/
 		auto* entityL = m_ActiveScene->CreateEntity("MainLight");
 		auto* lightTransform = entityL->AddComponent<Proto::TransformComponent>();
 		lightTransform->SetPosition(glm::vec3(3.0f, 5.0f, 4.0f));
@@ -329,7 +331,7 @@ public:
 		lightComp->Radius = 5.5f;
 		lightComp->CastShadows = true;
 		entityL->Initialize();
-
+		/*
 		auto carHandle = resourceManager.Load<Proto::Model>("CarConcept");
 		if (carHandle.IsValid()) {
 			auto* entity = m_ActiveScene->CreateEntity("Car");
@@ -394,7 +396,7 @@ public:
 			groundTrans->SetScale(glm::vec3(0.5f, 0.5f, 0.5f));
 			entity->AddComponent<Proto::ModelComponent>(mushroomHandle);
 			entity->Initialize();
-		}
+		}*/
 	}
 
 	void OnDetach()

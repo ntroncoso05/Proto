@@ -10,6 +10,7 @@
 #include "Core/ServiceLocator.hpp"
 #include "Core/AssetIO.hpp"
 #include "Core/Log.hpp"
+#include "Core/CADTessellator.hpp"
 #include <ShaderConfig.hpp>
 
 #include <filesystem>
@@ -18,7 +19,6 @@
 #include <glm/gtx/quaternion.hpp> 
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/gtc/packing.hpp>
-
 namespace Proto
 {
     // NODE
@@ -274,7 +274,45 @@ namespace Proto
                 modelBaseDir, 0);
         }
 #else
-        // 1. Check for .glb first, then fallback to .gltf
+        std::string registeredPath = ServiceLocator::Get<ResourceManager>().GetAssetPath(GetId());
+
+        // 1. Check for CAD B-Rep formats (.step, .stp, .iges, .igs)
+        auto isCADExtension = [](const std::filesystem::path& p) {
+            std::string ext = p.extension().string();
+            std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
+            return ext == ".step" || ext == ".stp" || ext == ".iges" || ext == ".igs";
+            };
+
+        std::string cadFilePath;
+        if (!registeredPath.empty() && std::filesystem::exists(registeredPath) && isCADExtension(registeredPath)) {
+            cadFilePath = registeredPath;
+        }
+        else {
+            const char* cadExts[] = { ".step", ".stp", ".iges", ".igs" };
+            for (const auto& prefix : searchPrefixes) {
+                for (const char* ext : cadExts) {
+                    std::string candidate = std::format("{}assets/models/{}{}", prefix, GetId(), ext);
+                    if (std::filesystem::exists(candidate)) {
+                        cadFilePath = candidate;
+                        break;
+                    }
+                }
+                if (!cadFilePath.empty()) break;
+            }
+        }
+
+        if (!cadFilePath.empty()) {
+            TopoDS_Shape shape;
+            float unitScale = 0.001f;
+            if (!CADTessellator::LoadShapeFromFile(cadFilePath, shape, unitScale)) {
+                return false;
+            }
+            CADTessellationOptions opts{};
+            opts.unitScaleToMeters = unitScale;
+            return CADTessellator::PopulateModelFromShape(*this, shape, opts);
+        }
+
+        // 2. Check for .glb first, then fallback to .gltf
         for (const auto& prefix : searchPrefixes) {
             std::string glbCandidate = std::format("{}assets/models/{}.glb", prefix, GetId());
             if (std::filesystem::exists(glbCandidate)) {
@@ -291,14 +329,13 @@ namespace Proto
             }
         }
 
-        std::string registeredPath = ServiceLocator::Get<ResourceManager>().GetAssetPath(GetId());
         if (!registeredPath.empty() && std::filesystem::exists(registeredPath)) {
             filePath = registeredPath;
             isBinary = (std::filesystem::path(filePath).extension() == ".glb");
         }
 
         if (filePath.empty()) {
-            PROTO_CORE_ERROR("Android Model not found for ID: {}", GetId());
+            PROTO_CORE_ERROR("Model not found for ID: {}", GetId());
             return false;
         }
 

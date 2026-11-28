@@ -1,0 +1,244 @@
+{
+    "Entities": [
+        {
+            "BoxColliderComponent": {
+                "HalfExtents": [
+                    25.0,
+                    0.10000000149011612,
+                    25.0
+                ],
+                "IsTrigger": false,
+                "Offset": [
+                    0.0,
+                    -0.10000000149011612,
+                    0.0
+                ]
+            },
+            "ModelComponent": {
+                "AssetId": "procedural_ground_plane"
+            },
+            "Name": "GroundPlane",
+            "Parent": "",
+            "RigidBodyComponent": {
+                "AngularDamping": 0.05000000074505806,
+                "Friction": 0.699999988079071,
+                "LinearDamping": 0.05000000074505806,
+                "Mass": 1.0,
+                "MotionType": 0,
+                "Restitution": 0.25,
+                "UseGravity": true
+            },
+            "TransformComponent": {
+                "Position": [
+                    0.0,
+                    -1.0,
+                    -2.0
+                ],
+                "Rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "Scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            }
+        },
+        {
+            "CameraComponent": {
+                "FOV": 10.0,
+                "MouseSensitivity": 0.10000000149011612,
+                "MovementSpeed": 5.0
+            },
+            "Name": "MainCamera",
+            "Parent": "",
+            "TransformComponent": {
+                "Position": [
+                    5.16016149520874,
+                    22.59377670288086,
+                    53.19406509399414
+                ],
+                "Rotation": [
+                    0.9809588193893433,
+                    -0.18713180720806122,
+                    0.05105607211589813,
+                    0.009739668108522892
+                ],
+                "Scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            }
+        },
+        {
+            "LightComponent": {
+                "CastShadows": true,
+                "Color": [
+                    1.0,
+                    0.949999988079071,
+                    0.8500000238418579
+                ],
+                "InnerConeAngle": 15.0,
+                "Intensity": 3.0,
+                "OuterConeAngle": 30.0,
+                "Radius": 5.5,
+                "Type": 0
+            },
+            "Name": "MainLight",
+            "Parent": "",
+            "TransformComponent": {
+                "Position": [
+                    3.0,
+                    5.0,
+                    4.0
+                ],
+                "Rotation": [
+                    0.8923990726470947,
+                    -0.36964383721351624,
+                    0.2391176074743271,
+                    0.0990457683801651
+                ],
+                "Scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            }
+        },
+        {
+            "CADComponent": {
+                "AngularDeflection": 0.3499999940395355,
+                "BRepPath": "../../../assets/models/cad_cache/CAD_BoxExtrude_4.brep",
+                "LinearDeflection": 0.0020000000949949026,
+                "SourcePath": "",
+                "UnitScaleToMeters": 1.0
+            },
+            "MaterialOverrideComponent": [
+                {
+                    "BaseColorFactor": [
+                        0.0,
+                        0.3750009536743164,
+                        1.0,
+                        1.0
+                    ],
+                    "ClearcoatFactor": 0.0,
+                    "ClearcoatRoughness": 0.0,
+                    "EmissiveFactor": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "Enabled": true,
+                    "IridescenceFactor": 0.0,
+                    "MaterialIndex": 0,
+                    "MetallicFactor": 0.15000000596046448,
+                    "RoughnessFactor": 0.44999998807907104
+                }
+            ],
+            "ModelComponent": {
+                "AssetId": "CAD_BoxExtrude_4_cad_restored"
+            },
+            "Name": "CAD_BoxExtrude_4",
+            "Parent": "",
+            "TransformComponent": {
+                "Position": [
+                    -0.7625223398208618,
+                    -0.9900000095367432,
+                    -3.54913067817688
+                ],
+                "Rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "Scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            }
+        },
+        {
+            "CADComponent": {
+                "AngularDeflection": 0.3499999940395355,
+                "BRepPath": "../../../assets/models/cad_cache/CAD_BoxExtrude_1_2.brep",
+                "LinearDeflection": 0.0020000000949949026,
+                "SourcePath": "C:/Dev/Proto/assets/models/CAD_BoxExtrude_1.step",
+                "UnitScaleToMeters": 1.0
+            },
+            "ModelComponent": {
+                "AssetId": "CAD_BoxExtrude_1_2_cad_restored"
+            },
+            "Name": "CAD_BoxExtrude_1_2",
+            "Parent": "",
+            "TransformComponent": {
+                "Position": [
+                    7.0,
+                    -1.0,
+                    -3.0
+                ],
+                "Rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "Scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            }
+        },
+        {
+            "ModelComponent": {
+                "AssetId": "CarConcept"
+            },
+            "Name": "CarConcept_3",
+            "Parent": "",
+            "TransformComponent": {
+                "Position": [
+                    -6.0,
+                    0.0,
+                    -3.0
+                ],
+                "Rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "Scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            }
+        }
+    ],
+    "Environment": {
+        "BloomIntensity": 0.15000000596046448,
+        "EmissiveStrength": 1.0,
+        "FogBaseHeight": -1.0,
+        "FogColor": [
+            0.75,
+            0.8199999928474426,
+            0.9200000166893005
+        ],
+        "FogDensity": 0.014999999664723873,
+        "FogHeightFalloff": 0.18000000715255737,
+        "FogMaxDistance": 65.0,
+        "FogSunScatter": 1.7999999523162842,
+        "HDRIPath": "",
+        "IBLIntensity": 0.25,
+        "SSRIntensity": 0.8500000238418579,
+        "SSRMaxDistance": 25.0,
+        "SSRThickness": 0.2199999988079071
+    },
+    "Scene": "ProtoScene"
+}

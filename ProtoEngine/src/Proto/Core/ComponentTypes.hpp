@@ -348,3 +348,25 @@ namespace Proto
         std::unordered_map<uint32_t, MaterialOverride> Overrides;
     };
 }
+
+#ifndef PROTO_PLATFORM_ANDROID
+    #include <TopoDS_Shape.hxx>
+    #include "CADTessellator.hpp"
+
+    namespace Proto {
+        class CADComponent : public Component {
+        public:
+            TopoDS_Shape Shape;
+            std::string  SourcePath;
+            float        UnitScaleToMeters = 0.001f;
+            float        LinearDeflection = 0.002f;         // 2 mm chord tolerance
+            float        AngularDeflection = 0.35f;         // ~20 deg
+            float        ExtrudeHeight = 0.25f;             // Used by Sketcher extrusions
+            double                 CachedVolumeM3 = 0.0;
+            double                 CachedAreaM2 = 0.0;
+            std::vector<glm::vec3> EdgeSegments;            // Pairs of local-space endpoints in meters
+
+            void RebuildMesh();
+        };
+    }
+#endif

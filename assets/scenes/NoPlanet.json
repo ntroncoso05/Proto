@@ -75,31 +75,6 @@
             }
         },
         {
-            "ModelComponent": {
-                "AssetId": "viking_room"
-            },
-            "Name": "VikingRoom",
-            "Parent": "",
-            "TransformComponent": {
-                "Position": [
-                    0.0,
-                    0.0,
-                    0.0
-                ],
-                "Rotation": [
-                    1.0,
-                    0.0,
-                    0.0,
-                    0.0
-                ],
-                "Scale": [
-                    1.0,
-                    1.0,
-                    1.0
-                ]
-            }
-        },
-        {
             "LightComponent": {
                 "CastShadows": true,
                 "Color": [
@@ -126,6 +101,31 @@
                     -0.36964383721351624,
                     0.2391176074743271,
                     0.0990457683801651
+                ],
+                "Scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            }
+        },
+        {
+            "ModelComponent": {
+                "AssetId": "viking_room"
+            },
+            "Name": "VikingRoom",
+            "Parent": "",
+            "TransformComponent": {
+                "Position": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "Rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
                 ],
                 "Scale": [
                     1.0,
@@ -210,7 +210,7 @@
         {
             "AnimationComponent": {
                 "ActiveClipIndex": 0,
-                "CurrentTime": 35.53231430053711,
+                "CurrentTime": 12.84202766418457,
                 "IsPlaying": true,
                 "Loop": true,
                 "PlaybackSpeed": 1.0
@@ -315,6 +315,16 @@
     "Environment": {
         "BloomIntensity": 0.15000000596046448,
         "EmissiveStrength": 1.0,
+        "FogBaseHeight": -1.0,
+        "FogColor": [
+            0.75,
+            0.8199999928474426,
+            0.9200000166893005
+        ],
+        "FogDensity": 0.014999999664723873,
+        "FogHeightFalloff": 0.18000000715255737,
+        "FogMaxDistance": 65.0,
+        "FogSunScatter": 1.7999999523162842,
         "HDRIPath": "",
         "IBLIntensity": 0.25,
         "SSRIntensity": 0.8500000238418579,
