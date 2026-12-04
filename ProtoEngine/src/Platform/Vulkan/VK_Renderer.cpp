@@ -28,27 +28,11 @@ namespace Proto
 		
 		auto& device = vulkanContext->GetDevice();
 
-		// DEFINE A COMPLETELY ISOLATED POOL FOR IMGUI INTERFACES
-		std::array<vk::DescriptorPoolSize, 2> imguiPoolSizes = {
-			vk::DescriptorPoolSize{ vk::DescriptorType::eUniformBuffer, 10 },
-			vk::DescriptorPoolSize{ vk::DescriptorType::eCombinedImageSampler, 10 }
-		};
-
-		vk::DescriptorPoolCreateInfo imguiPoolInfo{
-			.flags = vk::DescriptorPoolCreateFlagBits::eFreeDescriptorSet,
-			.maxSets = 20,
-			.poolSizeCount = static_cast<uint32_t>(imguiPoolSizes.size()),
-			.pPoolSizes = imguiPoolSizes.data()
-		};
-
-		// Allocate the standalone pool handle onto the local device tree
-		vk::raii::DescriptorPool imguiDedicatedPool(device.logicalDevice, imguiPoolInfo);
-
 		// ASSIGN THIS HANDSHAKE SEPARATELY TO IMGUI. This stops ImGui from colliding with Model::doLoad material handles!
 		imGui = new ImGuiVulkanUtil(
-			vulkanContext->GetDevice().logicalDevice,
-			vulkanContext->GetDevice().physicalDevice,
-			vulkanContext->GetDevice().graphicsQueue,
+			device.logicalDevice,
+			device.physicalDevice,
+			device.graphicsQueue,
 			VK_QUEUE_GRAPHICS_BIT,
 			vulkanCommandBuffer,
 			vulkanImage

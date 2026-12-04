@@ -131,7 +131,7 @@ namespace Proto
         sampler = device->createSampler(samplerInfo);                   // Create the GPU sampler object
 
         // Create descriptor pool for shader resource binding. Descriptors provide the interface between shaders and GPU resources
-        vk::DescriptorPoolSize poolSize{ vk::DescriptorType::eCombinedImageSampler, 1 };
+        vk::DescriptorPoolSize poolSize{ vk::DescriptorType::eCombinedImageSampler, 4 };
 
         vk::DescriptorPoolCreateInfo poolInfo{};
         poolInfo.flags = vk::DescriptorPoolCreateFlagBits::eFreeDescriptorSet;     // Allow individual descriptor set freeing
@@ -676,7 +676,6 @@ namespace Proto
         ImGui::Checkbox("Snap", &pbrRenderer.m_SnapToGrid);
 
         // 1. Toolbar buttons right next to Snap
-        //auto& activeScene = ServiceLocator::Get<Scene>();
         auto* camCtrl = ServiceLocator::Contains<EditorCameraController>()
             ? &ServiceLocator::Get<EditorCameraController>()
             : nullptr;
@@ -714,10 +713,35 @@ namespace Proto
             }
             if (circActive) ImGui::PopStyleColor();
 
-            if (m_CADSketcher.ActiveTool != SketchTool::None) {
+            ImGui::SameLine();
+            bool pickActive = (m_CADSketcher.ActiveTool == SketchTool::PickPlane);
+            if (pickActive) ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.85f, 0.65f, 0.15f, 1.0f));
+            if (ImGui::SmallButton("Pick Plane")) {
+                m_CADSketcher.ActiveTool = pickActive ? SketchTool::None : SketchTool::PickPlane;
+                m_CADSketcher.HasStartPoint = false;
+            }
+            if (pickActive) ImGui::PopStyleColor();
+
+            ImGui::SameLine();
+            ImGui::SetNextItemWidth(72.0f);
+            ImGui::DragFloat("##GridY", &pbrRenderer.m_GridPlaneY, 0.01f, -50.0f, 50.0f, "Y:%.2fm");
+            if (ImGui::IsItemHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
+                pbrRenderer.m_GridPlaneY = 0.0f;
+            }
+
+            if (m_CADSketcher.ActiveTool == SketchTool::RectangleExtrude ||
+                m_CADSketcher.ActiveTool == SketchTool::CircleExtrude) {
                 ImGui::SameLine();
-                ImGui::SetNextItemWidth(75.0f);
-                ImGui::DragFloat("##ExtrudeH", &m_CADSketcher.ExtrudeDepth, 0.01f, 0.005f, 10.0f, "H: %.2fm");
+                ImGui::SetNextItemWidth(72.0f);
+                ImGui::DragFloat("##ExtrudeH", &m_CADSketcher.ExtrudeDepth, 0.01f, 0.005f, 10.0f, "H:%.2fm");
+
+                ImGui::SameLine();
+                ImGui::SetNextItemWidth(68.0f);
+                const char* boolModes[] = { "New", "Fuse", "Cut" };
+                int modeIdx = static_cast<int>(m_CADSketcher.BooleanAction);
+                if (ImGui::Combo("##SketchBool", &modeIdx, boolModes, IM_ARRAYSIZE(boolModes))) {
+                    m_CADSketcher.BooleanAction = static_cast<SketchBooleanAction>(modeIdx);
+                }
             }
         }
 
@@ -754,7 +778,7 @@ namespace Proto
 
 #ifndef PROTO_PLATFORM_ANDROID
         if (Entity* sketchedEntity = m_CADSketcher.UpdateAndDrawOverlay(
-            isViewportHovered, viewportMin, this->viewportSize, activeCam, pbrRenderer, activeScene)) {
+            isViewportHovered, viewportMin, this->viewportSize, activeCam, pbrRenderer, activeScene, selectedEntity)) {
             selectedEntity = sketchedEntity;
         }
         bool altPressed = (win && (glfwGetKey(win, GLFW_KEY_LEFT_ALT) == GLFW_PRESS ||
